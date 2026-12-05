@@ -1,0 +1,75 @@
+Journal of Neural
+Engineering
+     
+PAPER • OPEN ACCESS
+Disentangling homogeneous and heterogeneous representation of
+human functional connectome via graph learning
+To cite this article: Jiong Chen et al 2026 J. Neural Eng. 23 066031
+ 
+View the article online for updates and enhancements.
+This content was downloaded from IP address 3.42.157.168 on 05/12/2026 at 04:05
+J. Neural Eng. 23 (2026) 066031
+https://doi.org/10.1088/1741-2552/aebefe
+Journal of Neural Engineering
+OPEN ACCESS
+RECEIVED
+24 June 2026
+REVISED
+15 September 2026
+ACCEPTED FOR PUBLICATION
+6 November 2026
+PUBLISHED
+27 November 2026
+Original content from
+this work may be used
+under the terms of the
+Creative Commons
+Attribution 4.0 licence.
+Any further distribution
+of this work must
+maintain attribution to
+the author(s) and the title
+of the work, journal
+citation and DOI.
+PAPER
+Disentangling homogeneous and heterogeneous representation of
+human functional connectome via graph learning
+Jiong Chen1,2, Duy Duong-Tran1,3, Davoud Ataee Tarzanagh1, Bojian Hou1, Jingxuan Bao1,
+Nghi Nguyen4, Chentianye Xu5, Min Xu5 and Li Shen1,∗
+1 Department of Biostatistics, Epidemiology and Informatics, Perelman School of Medicine, University of Pennsylvania, Philadelphia,
+PA, United States of America
+2 Department of Bioengineering, School of Engineering and Applied Science, University of Pennsylvania, Philadelphia, PA, United States
+of America
+3 John A. Paulson School of Engineering and Applied Sciences, Harvard University, Cambridge, MA, United States of America
+4 Max Planck School of Cognition, Leipzig, Germany
+5 Ray and Stephanie Lane Computational Biology Department, School of Computer Science, Carnegie Mellon University, Pittsburgh,
+PA, United States of America
+∗Author to whom any correspondence should be addressed.
+E-mail: li.shen@pennmedicine.upenn.edu
+Keywords: graph learning, fMRI, connectomics, functional fingerprint, system neuroscience
+Supplementary material for this article is available online
+Abstract
+Objective. Functional connectivity analysis of functional magnetic resonance imaging (fMRI) data
+provides critical insight into large-scale brain organization; however, conventional approaches
+often ignore the specific information mixed with population-level structure and individual- or
+condition-specific variability. We aimed to develop an interpretable framework that separates these
+shared and heterogeneous components of the human functional connectome. Approach. We devel-
+oped Joint Individual Graph Learning (JIGL), a multi-view graph learning framework that jointly
+estimates a low-rank common graph and sparse view-specific graphs across subjects or experi-
+mental conditions. We evaluated JIGL using resting-state and task-based fMRI data from 422 indi-
+viduals across eight conditions and compared it with Pearson correlation, SIMLR (CIMLR),
+and Simplex. Performance was assessed using alignment with established resting-state network
+(RSN) organization, associations with age and cognitive phenotypes, task identifiability, and
+low-dimensional representations of task-specific connectivity. Main results. The common graph
+learned by JIGL captured a biologically meaningful functional backbone and showed stronger
+alignment with established RSN organization than the comparison methods. JIGL-derived indi-
+vidual graphs preserved biologically relevant inter-individual variability, yielding stronger asso-
+ciations with age and cognitive phenotypes. The task-specific graphs also showed improved iden-
+tifiability, as quantified by the intraclass correlation coefficient. Furthermore, low-dimensional
+embeddings of the connectivity matrices revealed structured, network-dependent task signa-
+tures that were consistently distinct from both the common graph and the resting-state condition.
+Significance. JIGL provides a principled framework for disentangling shared functional architecture
+from individual- and condition-specific connectivity patterns. This decomposition improves sensi-
+tivity to biologically meaningful variability and supports more interpretable analyses of functional
+brain organization across individuals and cognitive states.
+© 2026 The Author(s). Published by IOP Publishing Ltd

@@ -1,0 +1,233 @@
+Directed Upstream Learning: Steering Auxiliary Models for
+Frozen Recommenders
+Weiqing He∗
+weiqingh@sas.upenn.edu
+University of Pennsylvania
+Philadelphia, USA
+Yassine Abbahaddou
+abbahaddy@meta.com
+Meta
+Menlo Park, USA
+Siyuan Gao
+siyuangao@meta.com
+Meta
+Menlo Park, USA
+Kun Han
+hankun@meta.com
+Meta
+Menlo Park, USA
+Jiaxiang Li∗
+jasonjx@meta.com
+Virginia Polytechnic Institute and
+State University
+Blacksburg, USA
+Xiangjun Fan
+maxfan@meta.com
+Meta
+Menlo Park, USA
+Fuchun Peng
+fuchunpeng@meta.com
+Meta
+Menlo Park, USA
+Bojian Hou
+bojianhou@meta.com
+Meta
+Menlo Park, USA
+Yi Yang†
+yiyangnlp@meta.com
+Meta
+Menlo Park, USA
+Abstract
+Mature recommendation systems rely on serving-critical rankers
+that are costly or risky to retrain. We study the reverse of the usual
+adaptation problem: the downstream ranker stays frozen, while
+an independently developed upstream is adapted to complement it
+through a lightweight additive interface. Fine-tuning the upstream
+on the recommendation objective is the natural solution, but we
+find that it over-specializes the upstream into a ranker-specific
+correction, erasing decodable semantics, distorting representation
+geometry, and yielding unstable gains. Directed Upstream Learn-
+ing (DUL) instead uses recommendation supervision as the direc-
+tion of adaptation, while a semantic anchor keeps the upstream’s
+own task solvable and a geometric anchor limits drift from the
+pretrained geometry. Across four frozen downstream architectures
+and thirteen datasets spanning 2K to 2M users, DUL improves the
+downstream-only baseline in all 52 settings and outperforms di-
+rect fine-tuning in 45, while better preserving decodability and
+pretrained structure. It generalizes across image encoders and a
+behavior-graph upstream, and transfers to unseen content targets,
+other frozen downstreams, and additive composition.
+CCS Concepts
+• Information systems →Recommender systems; • Comput-
+ing methodologies →Learning latent representations; Neural
+networks.
+∗Work done while at Meta.
+†Corresponding author.
+This work is licensed under a Creative Commons Attribution 4.0 International License.
+WSDM ’27, Hong Kong, Hong Kong
+© 2027 Copyright held by the owner/author(s).
+ACM ISBN 979-8-4007-3117-4/2027/02
+https://doi.org/10.1145/3862322.3863631
+Keywords
+recommender systems, representation learning, upstream learning,
+frozen downstream models
+ACM Reference Format:
+Weiqing He, Yassine Abbahaddou, Siyuan Gao, Kun Han, Jiaxiang Li, Xi-
+angjun Fan, Fuchun Peng, Bojian Hou, and Yi Yang. 2027. Directed Upstream
+Learning: Steering Auxiliary Models for Frozen Recommenders. In Proceed-
+ings of the Twentieth ACM International Conference on Web Search and Data
+Mining (WSDM ’27), February 15–19, 2027, Hong Kong, Hong Kong. ACM,
+New York, NY, USA, 21 pages. https://doi.org/10.1145/3862322.3863631
+1
+Introduction
+Modern recommendation and advertising systems often rely on
+serving-critical downstream rankers that are expensive and risky to
+modify once deployed. Retraining such models can require substan-
+tial computation and validation [5, 38], and can disrupt calibrated
+serving pipelines or tightly coupled components such as retrieval
+and bidding. It is therefore often desirable to keep the deployed
+ranker unchanged while continuing to improve its top-line rec-
+ommendation performance. At the same time, production systems
+contain independently developed upstream models that capture
+useful signals not fully exploited by the downstream ranker. These
+models may encode item content (e.g., cover image, text description),
+interaction structure, or other auxiliary information [11, 21, 38].
+Because they are trained for their own objectives, however, their
+representations are not explicitly optimized to expose the informa-
+tion most useful to a particular frozen ranker. This raises a practical
+question: how can an upstream model be adapted so that its signal
+better complements a fixed downstream ranker?
+Existing approaches do not directly address this setting. One line
+jointly trains the upstream and downstream so that the auxiliary
+signal can directly influence recommendation [5, 6]. Another line
+pretrains or reuses auxiliary representations and then adapts or
+integrates them into a trainable recommendation model through
+downstream training or lightweight adaptation [4, 11, 21, 24, 29, 38].
+A smaller line of work instead keeps the downstream fixed but
+arXiv:2612.04678v1  [cs.IR]  2 Dec 2026
+WSDM ’27, February 15–19, 2027, Hong Kong, Hong Kong
+Weiqing He et al.
+Upstream model
+Downstream model
+Fusion head
+trainable
+trainable
+frozen
+learned information
+(e.g., item embedding)
+prediction 
+score
+Upstream task
+e.g., image understanding
+Downstream task
+e.g., CTR prediction
+pretrained
+Output
+own task anchor
+rec. task steer
+Direct ed Upst ream Learning
+User history
+Magma: Volcanic Disast er 
+ID-based
+Direct FT
+DUL (ours)
+San Andreas
+Dant e's Peak
+Pompeii
+Day Aft er Disast er 
+Living Deat h 
+Warbirds 
+Sant a Baby 2
+Walking Thunder 
+December 7t h
+The Wicksboro Incident
+Making Marines
+Spaghet t i West ern
+Whit e Noise
+Apocalypse Pompeii 
+Volcano
+Disast er Zone
+The Impossible
+Int o t he St orm
+Top-ranked next item
+Figure 1: DUL overview and qualitative effect. (a) A pretrained upstream produces an auxiliary representation, while a frozen
+downstream produces a prediction score. A trainable fusion head combines both signals. The upstream’s own task anchors
+the trainable upstream, while the recommendation objective steers it through the fused output. The downstream remains
+unchanged. (b) Top-5 next-item predictions on Amazon Movies for a user history centered on disaster movies (marked in
+blue). The frozen ID-based ranker returns a content-mixed list, while direct fine-tuning with recommendation supervision
+alone produces largely off-theme predictions. DUL instead ranks a coherent set of disaster-related movies (highlighted in blue).
+Different background colors indicate different movie genres.
+learns a post-hoc correction to its output [17, 31]. These methods
+either modify the downstream or directly optimize a downstream-
+specific correction. In contrast, we study the reverse problem: the
+downstream remains frozen, while the upstream representation
+itself is adapted to provide more complementary signal. The goal is
+not to train another recommender around the frozen ranker, but to
+make an existing upstream representation more useful to it.
+A natural solution is to fine-tune the upstream directly on the
+recommendation objective while keeping the downstream ranker
+fixed. For user 𝑢and candidate item 𝑣, let 𝑑(𝑢, 𝑣) be the frozen
+downstream logit and 𝑟(𝑢, 𝑣) the upstream score. We combine them
+through a lightweight additive interface, 𝑠(𝑢, 𝑣) = 𝑑(𝑢, 𝑣) +𝜏𝑟(𝑢, 𝑣),
+where 𝜏is a learned scale. Because 𝑑(𝑢, 𝑣) is fixed, recommendation
+gradients steer the upstream toward the errors left by the deployed
+ranker, seemingly making the auxiliary signal exactly complemen-
+tary to it. In practice, however, this unconstrained steering can
+over-specialize the upstream to the observed recommendation ob-
+jective. The model may discover narrow directions that improve
+the fused ranking loss while discarding broader structure learned
+during upstream pretraining. Figure 1(b) illustrates this failure: af-
+ter direct fine-tuning, a content encoder produces largely off-theme
+next-item predictions for a user history centered on disaster movies,
+suggesting substantial loss of pretrained content structure. More
+broadly, we find that direct fine-tuning can erase decodable up-
+stream semantics, distort representation geometry, and provide
+unstable recommendation gains across downstream architectures
+and domains. Thus, the upstream can collapse toward a ranker-
+specific correction without reliably improving the frozen ranker.
+We address this problem with Directed Upstream Learning
+(DUL) (Figure 1(a)). DUL keeps the downstream ranker fixed and
+trains the upstream together with a lightweight fusion head. Rec-
+ommendation supervision provides the direction of adaptation,
+steering the upstream toward information that complements the
+frozen ranker. DUL then constrains this steering with two anchors.
+A semantic anchor keeps the upstream’s own task solvable, preserv-
+ing information learned during pretraining. However, preserving
+own-task performance alone does not uniquely constrain the raw
+representation consumed by the fused score. We therefore introduce
+a geometric anchor that limits drift from the pretrained representa-
+tion geometry. Together, the resulting representation can become
+more complementary to the target ranker without abandoning the
+broader capability that made the upstream useful in the first place.
+We evaluate DUL across two upstream modalities, four main
+frozen downstream architectures, and thirteen datasets spanning 2K
+to 2M users. DUL improves the frozen downstream-only baseline in
+all 52 architecture–domain settings and outperforms direct recom-
+mendation fine-tuning in 45 of 52. Unlike direct fine-tuning, DUL
+maintains high held-out semantic decodability and substantially
+better preserves pretrained representation structure. The method
+also generalizes across different image encoders and an additional
+behavior-graph upstream. Moreover, the resulting representations
+remain useful beyond the training configuration, transferring to un-
+seen content targets, alternative frozen downstreams, and additive
+composition with other upstream signals.
+These results suggest that direct fine-tuning can over-specialize
+the upstream and produce brittle gains, whereas constrained steer-
+ing yields more reliable complementary signal while preserving
+the upstream representation for reuse. In summary, we make three
+contributions:
+• Frozen-ranker upstream adaptation. We formulate the prob-
+lem of adapting independently trained upstream representations
+to provide complementary signal to a frozen recommender, with-
+out retraining the downstream model.
+• Directed Upstream Learning. We show that direct recommen-
+dation fine-tuning can over-specialize the upstream, degrading
+semantic and geometric structure while yielding unstable gains.
+DUL combines recommendation-driven steering with semantic
+and geometric anchors to prevent this collapse.
+• Broad empirical validation. We validate DUL across diverse
+downstream architectures, image encoders, and an additional
+behavior-graph upstream, showing consistent recommendation
+gains while preserving decodability and reusability across un-
+seen targets, alternative downstream consumers, and additive
+composition.
