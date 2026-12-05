@@ -100,6 +100,9 @@
 - date: 2024-02-12
   text: "Our distance-weighted Sinkhorn loss for Alzheimer's disease classification was published in **iScience**."
   pubs: [sinkhorn-iscience24]
+- date: 2024-01-29
+  text: "Named a **PennAITech Innovation Fellow**."
+  kind: award
 - date: 2024-01-19
   text: "Our regret analysis of online alternating gradient methods for bilevel optimization was accepted at **AISTATS 2024**."
   pubs: [online-bilevel-aistats24]
