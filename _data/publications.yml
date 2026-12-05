@@ -1,5 +1,6 @@
 # Publications, newest first. Source of truth for the homepage and /publications/.
-# Matches Google Scholar (one entry per paper; preprint and published versions merged), plus CCFAI 2019.
+# Matches Google Scholar (one entry per paper; preprint and published versions merged), plus CCFAI 2019 and
+# WSDM 2027 (DUL), which Scholar has not indexed yet (arXiv posted Dec 2026).
 # authors: exactly as published, with * (equal contribution) and † (corresponding).
 # tags: see _data/topics.yml. lead: first, co-first or corresponding author.
 # _sources: used only by scripts/site_tools to fetch metadata and PDFs.
