@@ -1,16 +1,50 @@
 {%- comment -%}
-News items from _data/news.yml. Params (both optional):
+News items from _data/news.yml. Params (all optional):
   max: render only the newest `max` items (homepage card).
   limit: render everything but hide items past `limit` until "Show all" is pressed (site.js); without JavaScript
          every item is shown.
+  years: group items under a heading per year and show only the month on each item (News page).
+Each item gets a kind (n.kind, else award if the text names an award or travel grant, paper if it links papers,
+milestone otherwise) shown as an icon. Key items get a tinted row: items linking a Selected paper, paper awards,
+and career milestones. **...** in the text renders bold (venue or award name).
 {%- endcomment -%}
 {%- assign items = site.data.news -%}
 {%- assign max = include.max | default: items.size -%}
+{%- assign cur_year = "" -%}
+{%- unless include.years %}
 <ul class="news-list"{% if include.limit %} data-limit="{{ include.limit }}"{% endif %}>
+{%- endunless %}
   {%- for n in items limit: max %}
-  <li class="news-item{% if include.limit and forloop.index > include.limit %} is-extra{% endif %}">
-    <time datetime="{{ n.date | date: '%Y-%m' }}">{{ n.date | date: "%b %Y" }}</time>
-    <span class="news-text">{{ n.text }}
+  {%- assign y = n.date | date: "%Y" -%}
+  {%- if include.years and y != cur_year %}
+  {%- unless forloop.first %}
+</ul>
+</section>
+  {%- endunless %}
+<section class="news-year-group" aria-labelledby="news-{{ y }}">
+<h2 class="news-year" id="news-{{ y }}">{{ y }}</h2>
+<ul class="news-list is-grouped">
+  {%- assign cur_year = y -%}
+  {%- endif -%}
+
+  {%- if n.kind -%}{%- assign kind = n.kind -%}
+  {%- elsif n.text contains "Award" or n.text contains "Travel Grant" -%}{%- assign kind = "award" -%}
+  {%- elsif n.pubs -%}{%- assign kind = "paper" -%}
+  {%- else -%}{%- assign kind = "milestone" -%}{%- endif -%}
+  {%- case kind -%}
+  {%- when "award" -%}{%- assign icon = "award" -%}{%- assign label = "Award" -%}
+  {%- when "event" -%}{%- assign icon = "person" -%}{%- assign label = "Event" -%}
+  {%- when "milestone" -%}{%- assign icon = "spark" -%}{%- assign label = "Milestone" -%}
+  {%- else -%}{%- assign icon = "doc" -%}{%- assign label = "Paper" -%}
+  {%- endcase -%}
+
+  {%- assign key = false -%}
+  {%- if kind == "milestone" or n.text contains "Paper Award" -%}{%- assign key = true -%}{%- endif -%}
+  {%- for id in n.pubs -%}{%- assign p = site.data.publications | where: "id", id | first -%}{%- if p.selected -%}{%- assign key = true -%}{%- endif -%}{%- endfor %}
+  <li class="news-item kind-{{ kind }}{% if key %} is-key{% endif %}{% if include.limit and forloop.index > include.limit %} is-extra{% endif %}">
+    <time datetime="{{ n.date | date: '%Y-%m' }}">{% if include.years %}{{ n.date | date: "%b" }}{% else %}{{ n.date | date: "%b %Y" }}{% endif %}</time>
+    <span class="news-kind" title="{{ label }}">{% include icon.html name=icon size=14 %}<span class="sr-only">{{ label }}:</span></span>
+    <span class="news-text">{{ n.text | markdownify | remove: "<p>" | remove: "</p>" | strip }}
       {%- if n.pubs %}
       {%- for id in n.pubs %}{% assign p = site.data.publications | where: "id", id | first %}
       <a class="news-link" href="{{ '/publications/' | relative_url }}#{{ id }}" aria-label="Paper: {{ p.title | escape }}">Paper</a>
@@ -20,6 +54,9 @@ News items from _data/news.yml. Params (both optional):
   </li>
   {%- endfor %}
 </ul>
+{%- if include.years %}
+</section>
+{%- endif %}
 {%- if include.limit %}
 <button type="button" class="btn news-toggle" hidden aria-expanded="false" data-more="Show all news ({{ items.size }})" data-less="Show fewer">Show all news ({{ items.size }})</button>
 {%- endif %}
