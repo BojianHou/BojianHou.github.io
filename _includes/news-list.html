@@ -5,8 +5,8 @@ News items from _data/news.yml. Params (all optional):
          every item is shown.
   years: group items under a heading per year and show only the month on each item (News page).
 Each item gets a kind (n.kind, else award if the text names an award or travel grant, paper if it links papers,
-milestone otherwise) shown as an icon. Key items get a tinted row: items linking a Selected paper, paper awards,
-and career milestones. **...** in the text renders bold (venue or award name).
+milestone otherwise) shown as an icon. Key items (linking a Selected paper, paper awards, career milestones) get
+darker text. **...** in the text renders bold (venue or award name).
 {%- endcomment -%}
 {%- assign items = site.data.news -%}
 {%- assign max = include.max | default: items.size -%}
