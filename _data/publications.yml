@@ -20,7 +20,7 @@
   - name: arXiv
     url: https://arxiv.org/abs/2612.04678
   teaser: /images/pubs/dul-wsdm27.webp
-  teaser_alt: 'Figure 1 from the paper: DUL overview, where a trainable upstream model and fusion head complement a frozen downstream ranker, steered by the recommendation task and anchored to the upstream''s own task'
+  teaser_alt: 'Figure 1(a) from the paper: DUL overview, where a trainable upstream model and fusion head complement a frozen downstream ranker, steered by the recommendation task and anchored to the upstream''s own task'
   tldr: Keeps a serving-critical downstream ranker frozen and adapts an independently developed upstream model to complement it, using recommendation supervision only as the direction of adaptation while semantic and geometric anchors stop the upstream from over-specializing; it beats the downstream-only baseline in all 52 settings across four frozen rankers and thirteen datasets.
   _sources:
     arxiv: '2612.04678'
