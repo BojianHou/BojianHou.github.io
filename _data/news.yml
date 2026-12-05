@@ -156,3 +156,22 @@
 - date: 2020-02-13
   text: "Learning with Interpretable Structure from Gated RNN was published in IEEE Transactions on Neural Networks and Learning Systems."
   pubs: [lisor-tnnls20]
+- date: 2019-11-19
+  text: "Learning with Feature Evolvable Streams, the journal version of our NIPS 2017 paper, was published in IEEE Transactions on Knowledge and Data Engineering."
+  pubs: [fesl-tkde19]
+- date: 2019-08-02  # month only (CCFAI 2019 was held in August)
+  text: "Learning Interpretability from RNN with Feature Changing was presented at CCFAI 2019 and received the Outstanding Student Paper Award."
+  pubs: [rnn-interpretability-ccfai19]
+- date: 2019-08-01  # month only (issue 56(8), August 2019)
+  text: "Deep Forest for Multiple Instance Learning was published in the Journal of Computer Research and Development."
+  pubs: [deep-forest-mil-jcrd19]
+- date: 2017-12-04
+  text: "Volunteered at NIPS 2017 in Long Beach and received the NIPS Volunteer Award."
+- date: 2017-09-04
+  text: "Learning with Feature Evolvable Streams was accepted at NIPS 2017."
+  pubs: [fesl-nips17]
+- date: 2017-06-08
+  text: "Received an IJCAI-17 Travel Grant to attend IJCAI 2017 in Melbourne."
+- date: 2017-04-23
+  text: "Storage Fit Learning with Unlabeled Data was accepted at IJCAI 2017."
+  pubs: [sfl-ijcai17]
