@@ -3,6 +3,28 @@
 # authors: exactly as published, with * (equal contribution) and † (corresponding).
 # tags: see _data/topics.yml. lead: first, co-first or corresponding author.
 # _sources: used only by scripts/site_tools to fetch metadata and PDFs.
+- id: dul-wsdm27
+  title: 'Directed Upstream Learning: Steering Auxiliary Models for Frozen Recommenders'
+  authors: Weiqing He, Yassine Abbahaddou, Siyuan Gao, Kun Han, Jiaxiang Li, Xiangjun Fan, Fuchun Peng, Bojian Hou†, Yi Yang†
+  venue: WSDM 2027
+  venue_group: WSDM
+  year: 2027
+  type: conference
+  status: in-press
+  tags:
+  - recsys
+  selected: false
+  lead: true
+  award: ''
+  links:
+  - name: arXiv
+    url: https://arxiv.org/abs/2612.04678
+  teaser: /images/pubs/dul-wsdm27.webp
+  teaser_alt: 'Figure 1 from the paper'
+  tldr: Keeps a serving-critical downstream ranker frozen and adapts an independently developed upstream model to complement it, using recommendation supervision only as the direction of adaptation while semantic and geometric anchors stop the upstream from over-specializing; it beats the downstream-only baseline in all 52 settings across four frozen rankers and thirteen datasets.
+  _sources:
+    arxiv: '2612.04678'
+    doi: 10.1145/3862322.3863631
 - id: sem-ece-neurips26
   title: A Semantic-Sampling Framework for Evaluating Calibration in Open-Ended Question Answering
   authors: Zhanliang Wang*, Jiancong Xiao*, Ruochen Jin, Shu Yang, Bojian Hou†, Li Shen†
@@ -24,6 +46,28 @@
   tldr: Sem-ECE evaluates LLM calibration in open-ended QA by sampling answers, grouping them into semantic classes, and using class frequencies as confidence; two estimators are analyzed and tested on five commercial LLMs.
   _sources:
     arxiv: '2605.08432'
+- id: jigl-connectome-jne26
+  title: Disentangling Homogeneous and Heterogeneous Representation of Human Functional Connectome via Graph Learning
+  authors: Jiong Chen, Duy Duong-Tran, Davoud Ataee Tarzanagh, Bojian Hou, Jingxuan Bao, Nghi Nguyen, Chentianye Xu, Min Xu, Li Shen†
+  venue: Journal of Neural Engineering 2026
+  venue_group: Journal of Neural Engineering
+  year: 2026
+  type: journal
+  status: published
+  tags:
+  - multimodal
+  selected: false
+  lead: false
+  award: ''
+  links:
+  - name: Paper
+    url: https://doi.org/10.1088/1741-2552/aebefe
+  teaser: /images/pubs/jigl-connectome-jne26.webp
+  teaser_alt: 'Figure 1 from the paper: overview of the JIGL framework, which splits multi-view fMRI connectomes into a low-rank shared graph and sparse view-specific graphs'
+  tldr: JIGL, a multi-view graph learning framework, jointly learns a low-rank common graph and sparse subject- or task-specific graphs from fMRI, giving a shared backbone that aligns better with known resting-state networks and individual graphs that track age, cognition, and task identity more closely.
+  _sources:
+    pdf: https://iopscience.iop.org/article/10.1088/1741-2552/aebefe/pdf
+    doi: 10.1088/1741-2552/aebefe
 - id: 3d-vlm-report-mlmi26
   title: A Unified 3D Vision-Language Framework for Structured Multi-Study Volumetric Report Generation
   authors: Rahul Shukla*, Ruiming Wu*, Hongzhuo Chen, Shu Yang, Duy Duong-Tran, Duy Minh Ho Nguyen, Mathias Niepert, Cameron Beeche, James Gee, Jeffrey Duda, Rakesh Sharma, Christos Davatzikos, Walter Witschey, Bojian Hou†, Li Shen†
