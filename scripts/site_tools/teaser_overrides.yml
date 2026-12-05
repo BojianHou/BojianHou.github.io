@@ -9,6 +9,7 @@ glaucoma-scirep22: {figure: 2}      # GlaucomaNet architecture
 esn-topology-aimedhealth25: {figure: 1, expand: 24}   # pipeline overview; the default crop cut off side labels
 detr-pretraining-arxiv23: {figure: 2}   # overall self-supervised pre-training framework
 quadratic-autoencoder-tai24: {figure: 2}   # three heterogeneous autoencoder designs
+dul-wsdm27: {page: 2, clip: [59.9, 83.7, 359, 192.1]}   # Figure 1(a) only; the full figure is too wide to read as a thumbnail
 # PaperBanana overviews (all figures in these papers are results, data or background)
 sem-ece-neurips26: {skip: true}
 bilevel-calibration-colm26: {skip: true}

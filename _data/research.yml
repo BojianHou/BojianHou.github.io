@@ -4,7 +4,7 @@
   icon: layers
   topics: Scaling laws, ranking architectures, representation learning for ranking and retrieval.
   group: recsys
-  pubs: [kunlun-kdd26]
+  pubs: [kunlun-kdd26, dul-wsdm27]
 - title: Large Language Models
   icon: spark
   topics: Post-training (preference alignment and calibration-aware fine-tuning), calibration and uncertainty estimation, evaluation, and LLMs with knowledge graphs.
